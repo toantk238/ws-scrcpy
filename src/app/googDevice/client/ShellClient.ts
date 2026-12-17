@@ -1,8 +1,8 @@
-import 'xterm/css/xterm.css';
+import '@xterm/xterm/css/xterm.css';
 import { ManagerClient } from '../../client/ManagerClient';
-import { Terminal } from 'xterm';
-import { AttachAddon } from 'xterm-addon-attach';
-import { FitAddon } from 'xterm-addon-fit';
+import { Terminal } from '@xterm/xterm';
+import { AttachAddon } from '@xterm/addon-attach';
+import { FitAddon } from '@xterm/addon-fit';
 import { MessageXtermClient } from '../../../types/MessageXtermClient';
 import { ACTION } from '../../../common/Action';
 import { ParamsShell } from '../../../types/ParamsShell';
@@ -74,7 +74,8 @@ export class ShellClient extends ManagerClient<ParamsShell, never> {
         if (!udid || !this.ws || this.ws.readyState !== this.ws.OPEN) {
             return;
         }
-        const { rows, cols } = this.fitAddon.proposeDimensions();
+        // Before the terminal has been laid out there is nothing to propose: use its current size.
+        const { rows, cols } = this.fitAddon.proposeDimensions() ?? { rows: this.term.rows, cols: this.term.cols };
         const message: MessageXtermClient = {
             id: 1,
             type: 'shell',
@@ -103,12 +104,17 @@ export class ShellClient extends ManagerClient<ParamsShell, never> {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const term: any = this.term;
         const terminalContainer: HTMLElement = ShellClient.getOrCreateContainer(this.escapedUdid);
-        const { rows, cols } = this.fitAddon.proposeDimensions();
-        const width =
-            (cols * term._core._renderService.dimensions.actualCellWidth + term._core.viewport.scrollBarWidth).toFixed(
-                2,
-            ) + 'px';
-        const height = (rows * term._core._renderService.dimensions.actualCellHeight).toFixed(2) + 'px';
+        const proposed = this.fitAddon.proposeDimensions();
+        if (!proposed) {
+            this.fitAddon.fit();
+            return;
+        }
+        const { rows, cols } = proposed;
+        // Cell size and scrollbar width measured the way @xterm/addon-fit measures them.
+        const cell = term._core._renderService.dimensions.css.cell;
+        const scrollBarWidth = term.options.scrollback === 0 ? 0 : term.options.overviewRuler?.width || 14;
+        const width = (cols * cell.width + scrollBarWidth).toFixed(2) + 'px';
+        const height = (rows * cell.height).toFixed(2) + 'px';
         terminalContainer.style.width = width;
         terminalContainer.style.height = height;
         this.fitAddon.fit();

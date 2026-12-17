@@ -12,7 +12,8 @@ export interface HostItem {
 }
 
 export interface HostsItem {
-    type: OperatingSystem | OperatingSystem[];
+    // Plain strings so legacy config files (e.g. `type: ios`) still parse; Config#getHostList filters them.
+    type: string | string[];
     secure: boolean;
     hostname: string;
     port: number;
@@ -28,6 +29,8 @@ export type ExtendedServerOption = https.ServerOptions & {
 export interface ServerItem {
     secure: boolean;
     port: number;
+    // Address to listen on, e.g. 127.0.0.1. All interfaces when unset.
+    host?: string;
     options?: ExtendedServerOption;
     redirectToSecure?:
         | {

@@ -3,13 +3,12 @@
 # Device trackers
 ## track android devices (default: true, if was INCLUDE_GOOG enabled in build config)
 runGoogTracker: false
-## track iOS devices (default: true, if was INCLUDE_APPL enabled in build config)
-runApplTracker: false;
 
 # HTTP[s] servers configuration
 server:
   - secure: false
     port: 8000
+    # host: 127.0.0.1  # optional: listen on this address only (default: all interfaces)
     redirectToSecure:
       port: 8443
       host: first-mobile-stand.example.com
@@ -38,19 +37,12 @@ server:
 # Announce remote device trackers. The server doesn't check their availability.
 remoteHostList:
   - useProxy: true   # optional, default: false
-    type: android    # required, "android" | "ios" | ["android", "ios"]
+    type: android    # required, only "android" is supported
     secure: true     # required, false for HTTP, true for HTTPS
     hostname: second-mobile-stand.example.com
     port: 8443
   - useProxy: true
-    type: ios
-    secure: true
-    hostname: second-mobile-stand.example.com
-    port: 8443
-  - useProxy: true
-    type:           # short variant
-      - ios
-      - android
+    type: android
     secure: true
     hostname: third-mobile-stand.example.com
     port: 8443

@@ -121,9 +121,18 @@ export class HttpServer extends TypedEmitter<HttpServerEvents> implements Servic
                 server = http.createServer(options, currentApp);
             }
             this.servers.push({ server, port });
-            server.listen(port, () => {
-                Utils.printListeningMsg(proto, port, PATHNAME);
-            });
+            const onListening = () => {
+                if (serverItem.host) {
+                    console.log(`Listening on:\n\t${proto}://${serverItem.host}:${port}${PATHNAME}`);
+                } else {
+                    Utils.printListeningMsg(proto, port, PATHNAME);
+                }
+            };
+            if (serverItem.host) {
+                server.listen(port, serverItem.host, onListening);
+            } else {
+                server.listen(port, onListening);
+            }
         });
         this.started = true;
         this.emit('started', true);

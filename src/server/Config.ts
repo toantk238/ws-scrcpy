@@ -42,7 +42,7 @@ export class Config {
         merged.server = merged.server.map((item) => this.parseServerItem(item));
         return merged;
     }
-    private static parseServerItem(config: Partial<ServerItem> = {}): ServerItem {
+    public static parseServerItem(config: Partial<ServerItem> = {}): ServerItem {
         const secure = config.secure || false;
         const port = config.port || (secure ? 443 : 80);
         const options = config.options;
@@ -67,6 +67,9 @@ export class Config {
             port,
             redirectToSecure,
         };
+        if (typeof config.host === 'string' && config.host) {
+            serverItem.host = config.host;
+        }
         if (typeof options !== 'undefined') {
             serverItem.options = options;
         }
@@ -114,20 +117,16 @@ export class Config {
         const hostList: HostItem[] = [];
         this.fullConfig.remoteHostList.forEach((item) => {
             const { hostname, port, pathname, secure, useProxy } = item;
-            if (Array.isArray(item.type)) {
-                item.type.forEach((type) => {
-                    hostList.push({
-                        hostname,
-                        port,
-                        pathname,
-                        secure,
-                        useProxy,
-                        type,
-                    });
-                });
-            } else {
-                hostList.push({ hostname, port, pathname, secure, useProxy, type: item.type });
-            }
+            const types = Array.isArray(item.type) ? item.type : [item.type];
+            types.forEach((type) => {
+                if (type !== 'android') {
+                    console.warn(
+                        `[Config] ignoring remoteHostList entry for unsupported type "${type}" (${hostname}:${port})`,
+                    );
+                    return;
+                }
+                hostList.push({ hostname, port, pathname, secure, useProxy, type });
+            });
         });
         return hostList;
     }

@@ -4,6 +4,7 @@ import { RemoteDevtoolsCommand } from '../../../types/RemoteDevtoolsCommand';
 import { AdbUtils } from '../AdbUtils';
 import { ACTION } from '../../../common/Action';
 import { ControlCenter } from '../services/ControlCenter';
+import { publicBase } from '../publicBase';
 
 export class RemoteDevtools extends Mw {
     public static readonly TAG = 'RemoteDevtools';
@@ -22,7 +23,7 @@ export class RemoteDevtools extends Mw {
             ws.close(4003, `[${this.TAG}] Invalid value "${host}" in "Host" header`);
             return;
         }
-        return new RemoteDevtools(ws, host, udid);
+        return new RemoteDevtools(ws, publicBase(host, request.headers['x-forwarded-prefix']), udid);
     }
     constructor(protected ws: WS, private readonly host: string, private readonly udid: string) {
         super(ws);

@@ -11,14 +11,15 @@
     "script:dist:start": "node ./dist/index.js",
     "lint": "eslint src/",
     "format": "eslint src/ --fix",
-    "test": "cross-env TS_NODE_TRANSPILE_ONLY=1 node --require ts-node/register --test \"test/**/*.test.ts\""
+    "test": "cross-env TS_NODE_TRANSPILE_ONLY=1 node --require ts-node/register --test \"test/**/*.test.ts\"",
+    "postinstall": "node -e \"const fs=require('fs'),path=require('path');let dir;try{dir=path.dirname(require.resolve('node-pty/package.json'))}catch{process.exit(0)}for(const a of ['darwin-arm64','darwin-x64']){const f=path.join(dir,'prebuilds',a,'spawn-helper');if(fs.existsSync(f))fs.chmodSync(f,0o755)}\""
   },
   "author": "Sergey Volkov <drauggres@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "@dead50f7/adbkit": "^2.11.4",
     "express": "^5.3.0",
-    "node-pty": "^0.10.1",
+    "node-pty": "^1.1.0",
     "portfinder": "^1.0.28",
     "tslib": "^2.9.1",
     "ws": "^8.23.3",

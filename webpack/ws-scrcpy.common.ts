@@ -131,7 +131,8 @@ const basePackage = {
     description,
     author,
     license,
-    scripts: { start: scripts['script:dist:start'] },
+    // node-pty 1.1.0 ships its macOS spawn-helper without the execute bit; postinstall restores it.
+    scripts: { start: scripts['script:dist:start'], postinstall: scripts['postinstall'] },
 };
 delete packageJson.dependencies;
 delete packageJson.devDependencies;

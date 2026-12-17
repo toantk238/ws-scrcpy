@@ -34,6 +34,10 @@ server:
 #    port: 5038              # SSH-forwarded: local:5038 → remote:5037
 #    scrcpyForwardPort: 27184 # SSH-forwarded: local:27184 → remote:27184
 
+# Generic WebSocket relay (action=proxy-ws) to any URL. Off by default; enable only
+# if you rely on remoteHostList entries with useProxy: true.
+#allowWebsocketProxy: false
+
 # Announce remote device trackers. The server doesn't check their availability.
 remoteHostList:
   - useProxy: true   # optional, default: false

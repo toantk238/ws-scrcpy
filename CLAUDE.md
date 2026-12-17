@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ws-scrcpy is a web client for Genymobile/scrcpy that provides remote control and screen mirroring for Android and iOS devices through a web browser. It uses WebSockets for real-time communication and supports multiple video decoders.
+ws-scrcpy is a web client for Genymobile/scrcpy that provides remote control and screen mirroring for Android devices through a web browser. iOS support was removed; iOS is handled by the separate ios-rc project behind a shared hub (see `docs/superpowers/specs/2026-12-17-unified-hub-node-design.md`). It uses WebSockets for real-time communication and supports multiple video decoders.
 
 ## Development Commands
 
@@ -28,9 +28,12 @@ npm run lint
 
 # Format code with ESLint
 npm run format
+
+# Run unit tests (node:test via ts-node, files in test/)
+npm test
 ```
 
-Note: Tests are not configured (`npm test` will exit with error code 1).
+Type-check with `npx tsc --noEmit -p .` and look only at errors under `src/`: stale `@types` produce errors inside `node_modules` that predate this fork.
 
 ## Architecture Overview
 
@@ -39,7 +42,7 @@ Note: Tests are not configured (`npm test` will exit with error code 1).
 The project follows a clear client-server separation:
 
 1. **Server (`/src/server/`)**: Node.js/Express server that:
-   - Manages device connections via adb (Android) or WebDriverAgent (iOS)
+   - Manages device connections via adb
    - Provides WebSocket endpoints for streaming and control
    - Handles file operations and APK installations
    - Runs device trackers to detect connected devices
@@ -54,7 +57,6 @@ The project follows a clear client-server separation:
 
 1. **Device Abstraction**: Base classes (`BaseClient`, `BaseDeviceTracker`) with platform-specific implementations:
    - Android: `GoogDeviceTracker`, `ScrcpyClient`
-   - iOS: `ApplDeviceTracker`, `QVHClient`
 
 2. **Video Decoder Strategy**: Multiple decoder implementations selected based on browser capabilities:
    - Located in `/src/app/player/` with a common interface
@@ -79,9 +81,8 @@ When making changes:
 
 1. **Follow existing patterns**: Check similar features in the codebase first
 2. **Maintain TypeScript types**: Update interfaces when changing data structures
-3. **Handle both platforms**: Consider Android/iOS differences when modifying device interaction code
-4. **Test with real devices**: The app requires actual Android/iOS devices connected via USB
-5. **Run linting**: Always run `npm run lint` before committing changes
+3. **Test with real devices**: The app requires actual Android devices connected via USB
+4. **Run tests and linting**: Always run `npm test` and `npm run lint` before committing changes
 
 ## System Prompt and MCP Configuration
 

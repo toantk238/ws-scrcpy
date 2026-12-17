@@ -15,6 +15,7 @@ import { AdbServerConfig } from '../../../types/Configuration';
 
 export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> implements Service {
     private static readonly defaultWaitAfterError = 1000;
+    private static readonly maxWaitAfterError = 30_000;
     private static instances = new Map<string, ControlCenter>();
 
     private initialized = false;
@@ -22,6 +23,9 @@ export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> imple
     private tracker?: Tracker;
     private waitAfterError = 1000;
     private restartTimeoutId?: Timeout;
+    /** An adb server that accepts the connection but never answers would otherwise stall discovery for good. */
+    private callTimeoutMs = 10_000;
+    private released = false;
     private deviceMap: Map<string, Device> = new Map();
     private descriptors: Map<string, GoogDeviceDescriptor> = new Map();
     private readonly id: string;
@@ -63,17 +67,46 @@ export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> imple
         return { rawSerial, adbServer: instance.adbServer };
     }
 
+    /**
+     * Discovery keeps going while adb is away: every failure (at startup, a lost tracker, a call adb
+     * never answers) schedules another attempt, with a growing wait, until adb lists devices again.
+     */
     private restartTracker = (): void => {
-        if (this.restartTimeoutId) {
+        if (this.restartTimeoutId || this.released) {
             return;
         }
-        console.log(`Device tracker is down. Will try to restart in ${this.waitAfterError}ms`);
+        console.log(`Device tracker is down. Will try to restart in ${Math.round(this.waitAfterError)}ms`);
         this.restartTimeoutId = setTimeout(() => {
+            this.restartTimeoutId = undefined;
             this.stopTracker();
-            this.waitAfterError *= 1.2;
-            this.init();
+            this.waitAfterError = Math.min(this.waitAfterError * 1.2, ControlCenter.maxWaitAfterError);
+            this.init().catch((e: Error) => {
+                console.error(`Device tracker could not restart: ${e.message}`);
+                this.restartTracker();
+            });
         }, this.waitAfterError);
     };
+
+    private withTimeout<T>(what: string, p: Promise<T>, onLate?: (value: T) => void): Promise<T> {
+        return new Promise<T>((resolve, reject) => {
+            let timedOut = false;
+            const timer = setTimeout(() => {
+                timedOut = true;
+                reject(new Error(`adb did not answer ${what} within ${this.callTimeoutMs} ms`));
+            }, this.callTimeoutMs);
+            p.then(
+                (value) => {
+                    clearTimeout(timer);
+                    if (timedOut) onLate?.(value);
+                    else resolve(value);
+                },
+                (e) => {
+                    clearTimeout(timer);
+                    if (!timedOut) reject(e);
+                },
+            );
+        });
+    }
 
     private onChangeSet = (changes: TrackerChangeSet): void => {
         this.waitAfterError = ControlCenter.defaultWaitAfterError;
@@ -120,11 +153,18 @@ export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> imple
             return;
         }
         this.tracker = await this.startTracker();
-        const list = await this.client.listDevices();
+        const list = await this.withTimeout('list devices', this.client.listDevices());
+        const listed = new Set<string>();
         list.forEach((device) => {
             const { id, type } = device;
+            listed.add(`${this.adbServer.label}:${id}`);
             this.handleConnected(id, type);
         });
+        // Devices unplugged while adb was away never sent a change: mark them gone now.
+        for (const [namespacedUdid, device] of this.deviceMap) {
+            if (!listed.has(namespacedUdid)) this.handleConnected(device.udid, DeviceState.DISCONNECTED);
+        }
+        this.waitAfterError = ControlCenter.defaultWaitAfterError;
         this.initialized = true;
     }
 
@@ -132,7 +172,8 @@ export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> imple
         if (this.tracker) {
             return this.tracker;
         }
-        const tracker = await this.client.trackDevices();
+        // A tracker adb hands over after we gave up on it is closed, so it can't leak.
+        const tracker = await this.withTimeout('track devices', this.client.trackDevices(), (late) => late.end());
         tracker.on('changeSet', this.onChangeSet);
         tracker.on('end', this.restartTracker);
         tracker.on('error', this.restartTracker);
@@ -168,12 +209,17 @@ export class ControlCenter extends BaseControlCenter<GoogDeviceDescriptor> imple
     }
 
     public start(): Promise<void> {
+        this.released = false;
         return this.init().catch((e) => {
             console.error(`Error: Failed to init "${this.getName()}". ${e.message}`);
+            this.restartTracker();
         });
     }
 
     public release(): void {
+        this.released = true;
+        clearTimeout(this.restartTimeoutId);
+        this.restartTimeoutId = undefined;
         this.stopTracker();
     }
 

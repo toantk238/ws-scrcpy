@@ -19,7 +19,7 @@ export abstract class ProcessRunner<T extends ProcessRunnerEvents> extends Typed
     protected cmd = '';
     protected spawned = false;
     // When true the child is spawned as its own process-group leader so the whole
-    // subtree (e.g. appium + xcodebuild) can be signalled at once via a negative pid.
+    // subtree can be signalled at once via a negative pid.
     protected detached = false;
     // Custom environment for the child. When undefined the child inherits process.env.
     protected env?: NodeJS.ProcessEnv;

@@ -38,7 +38,11 @@ export class Device extends TypedEmitter<DeviceEvents> {
     public readonly TAG: string;
     public readonly descriptor: GoogDeviceDescriptor;
 
-    constructor(public readonly udid: string, state: string, public readonly adbServer: AdbServerConfig) {
+    constructor(
+        public readonly udid: string,
+        state: string,
+        public readonly adbServer: AdbServerConfig,
+    ) {
         super();
         this.TAG = `[${udid}]`;
         this.descriptor = {

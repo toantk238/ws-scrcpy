@@ -25,7 +25,11 @@ export class RemoteDevtools extends Mw {
         }
         return new RemoteDevtools(ws, publicBase(host, request.headers['x-forwarded-prefix']), udid);
     }
-    constructor(protected ws: WS, private readonly host: string, private readonly udid: string) {
+    constructor(
+        protected ws: WS,
+        private readonly host: string,
+        private readonly udid: string,
+    ) {
         super(ws);
     }
     protected onSocketMessage(event: WS.MessageEvent): void {

@@ -51,7 +51,11 @@ export class ConfigureScrcpy extends BaseClient<ParamsStreamScrcpy, ConfigureScr
     private statusText = '';
     private connectionCount = 0;
 
-    constructor(private readonly tracker: DeviceTracker, descriptor: GoogDeviceDescriptor, params: ParamsStreamScrcpy) {
+    constructor(
+        private readonly tracker: DeviceTracker,
+        descriptor: GoogDeviceDescriptor,
+        params: ParamsStreamScrcpy,
+    ) {
         super(params);
         this.udid = descriptor.udid;
         this.escapedUdid = Util.escapeUdid(this.udid);

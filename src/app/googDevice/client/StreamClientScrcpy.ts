@@ -483,7 +483,9 @@ export class StreamClientScrcpy
                 </button>
             </div>`;
             const a = e.content.getElementById(configureButtonId);
-            a && (a.onclick = this.onConfigureStreamClick);
+            if (a) {
+                a.onclick = this.onConfigureStreamClick;
+            }
             return e.content;
         }
         return;

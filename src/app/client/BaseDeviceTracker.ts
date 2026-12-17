@@ -82,7 +82,10 @@ export abstract class BaseDeviceTracker<DD extends BaseDeviceDescriptor, TE exte
     private created = false;
     private messageId = 0;
 
-    protected constructor(params: ParamsDeviceTracker, protected readonly directUrl: string) {
+    protected constructor(
+        params: ParamsDeviceTracker,
+        protected readonly directUrl: string,
+    ) {
         super(params);
         this.elementId = `tracker_instance${++BaseDeviceTracker.instanceId}`;
         this.trackerName = `Unavailable. Host: ${params.hostname}, type: ${params.type}`;

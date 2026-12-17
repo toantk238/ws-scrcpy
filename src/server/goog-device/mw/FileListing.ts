@@ -24,7 +24,10 @@ export class FileListing extends Mw {
         return new FileListing(ws, serial);
     }
 
-    constructor(ws: Multiplexer, private readonly serial: string) {
+    constructor(
+        ws: Multiplexer,
+        private readonly serial: string,
+    ) {
         super(ws);
         ws.on('channel', (params) => {
             FileListing.handleNewChannel(this.serial, params.channel, params.data);

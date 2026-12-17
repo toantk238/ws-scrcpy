@@ -84,7 +84,7 @@ export class MsePlayer extends BasePlayer {
         };
         tag.addEventListener('error', this.onVideoError);
         tag.addEventListener('canplay', this.onVideoCanPlay);
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
+
         setLogger(() => {}, console.error);
     }
 

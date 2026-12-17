@@ -10,7 +10,11 @@ export interface ScrollControlMessageInterface extends ControlMessageInterface {
 export class ScrollControlMessage extends ControlMessage {
     public static PAYLOAD_LENGTH = 20;
 
-    constructor(readonly position: Position, readonly hScroll: number, readonly vScroll: number) {
+    constructor(
+        readonly position: Position,
+        readonly hScroll: number,
+        readonly vScroll: number,
+    ) {
         super(ControlMessage.TYPE_SCROLL);
     }
 

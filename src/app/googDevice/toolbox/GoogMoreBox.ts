@@ -21,7 +21,11 @@ export class GoogMoreBox {
     private readonly maxWidthInput?: HTMLInputElement;
     private readonly maxHeightInput?: HTMLInputElement;
 
-    constructor(udid: string, private player: BasePlayer, private client: StreamClientScrcpy) {
+    constructor(
+        udid: string,
+        private player: BasePlayer,
+        private client: StreamClientScrcpy,
+    ) {
         const playerName = player.getName();
         const videoSettings = player.getVideoSettings();
         const { displayId } = videoSettings;

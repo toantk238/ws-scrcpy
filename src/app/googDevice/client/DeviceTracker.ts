@@ -202,7 +202,9 @@ export class DeviceTracker extends BaseDeviceTracker<GoogDeviceDescriptor, never
             if (entry) {
                 if (Array.isArray(entry)) {
                     entry.forEach((item) => {
-                        item && services.appendChild(item);
+                        if (item) {
+                            services.appendChild(item);
+                        }
                     });
                 } else {
                     services.appendChild(entry);
@@ -211,7 +213,9 @@ export class DeviceTracker extends BaseDeviceTracker<GoogDeviceDescriptor, never
         });
 
         const streamEntry = StreamClientScrcpy.createEntryForDeviceList(device, blockClass, fullName, this.params);
-        streamEntry && services.appendChild(streamEntry);
+        if (streamEntry) {
+            services.appendChild(streamEntry);
+        }
 
         DESC_COLUMNS.forEach((item) => {
             const { title } = item;

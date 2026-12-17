@@ -4,7 +4,9 @@ import { CloseEventClass } from './CloseEventClass';
 
 /** The bytes of a buffer or a view of one, without copying. */
 function bytes(data: ArrayBufferLike | ArrayBufferView): Uint8Array {
-    return ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
+    return ArrayBuffer.isView(data)
+        ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+        : new Uint8Array(data);
 }
 
 export class Message {
@@ -30,7 +32,11 @@ export class Message {
         return new Message(MessageType.CloseChannel, id, buffer.buffer);
     }
 
-    public static createBuffer(type: MessageType, channelId: number, data?: ArrayBufferLike | ArrayBufferView): Buffer<ArrayBuffer> {
+    public static createBuffer(
+        type: MessageType,
+        channelId: number,
+        data?: ArrayBufferLike | ArrayBufferView,
+    ): Buffer<ArrayBuffer> {
         const result = Buffer.alloc(5 + (data ? data.byteLength : 0));
         result.writeUInt8(type, 0);
         result.writeUInt32LE(channelId, 1);

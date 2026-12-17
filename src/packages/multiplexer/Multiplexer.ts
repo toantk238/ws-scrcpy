@@ -64,7 +64,11 @@ export class Multiplexer extends TypedEmitter<MultiplexerEvents> implements WebS
         return new Multiplexer(ws);
     }
 
-    protected constructor(public readonly ws: WebSocket, private _id = 0, emitter?: WebsocketEventEmitter) {
+    protected constructor(
+        public readonly ws: WebSocket,
+        private _id = 0,
+        emitter?: WebsocketEventEmitter,
+    ) {
         super();
         this.readyState = this.CONNECTING;
         if (this._id === 0) {
@@ -275,7 +279,11 @@ export class Multiplexer extends TypedEmitter<MultiplexerEvents> implements WebS
 
     public sendData(data: Payload): void {
         if (this.ws instanceof Multiplexer) {
-            data = Message.createBuffer(MessageType.Data, this._id, typeof data === 'string' ? Buffer.from(data) : payloadBytes(data));
+            data = Message.createBuffer(
+                MessageType.Data,
+                this._id,
+                typeof data === 'string' ? Buffer.from(data) : payloadBytes(data),
+            );
         }
         this._send(data);
     }

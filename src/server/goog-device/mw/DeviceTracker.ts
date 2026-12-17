@@ -86,7 +86,7 @@ export class DeviceTracker extends Mw {
         }
         const udid = command.getUdid();
         const colonIdx = udid.indexOf(':');
-        const label = colonIdx !== -1 ? udid.substring(0, colonIdx) : this.adts[0]?.adbServer.label ?? '';
+        const label = colonIdx !== -1 ? udid.substring(0, colonIdx) : (this.adts[0]?.adbServer.label ?? '');
         const adt = ControlCenter.getInstance(label);
         adt?.runCommand(command).catch((e: Error) => {
             console.error(`[${DeviceTracker.TAG}], Received message: ${event.data}. Error: ${e.message}`);

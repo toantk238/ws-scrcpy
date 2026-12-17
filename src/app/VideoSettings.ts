@@ -28,7 +28,10 @@ export default class VideoSettings {
     public readonly codecOptions?: string;
     public readonly encoderName?: string;
 
-    constructor(data?: Settings, public readonly bytesLength: number = VideoSettings.BASE_BUFFER_LENGTH) {
+    constructor(
+        data?: Settings,
+        public readonly bytesLength: number = VideoSettings.BASE_BUFFER_LENGTH,
+    ) {
         if (data) {
             this.crop = data.crop;
             this.bitrate = data.bitrate;

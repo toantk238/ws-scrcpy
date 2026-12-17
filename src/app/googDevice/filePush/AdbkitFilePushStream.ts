@@ -9,7 +9,10 @@ import FilePushHandler from './FilePushHandler';
 
 export class AdbkitFilePushStream extends FilePushStream {
     private channels: Map<number, Multiplexer> = new Map();
-    constructor(private readonly socket: Multiplexer, private readonly fileListingClient: FileListingClient) {
+    constructor(
+        private readonly socket: Multiplexer,
+        private readonly fileListingClient: FileListingClient,
+    ) {
         super();
     }
     public hasConnection(): boolean {

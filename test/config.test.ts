@@ -37,3 +37,21 @@ test('relay off by default', () => {
 test('relay on when configured', () => {
     assert.equal(new Config(full({ allowWebsocketProxy: true } as any)).allowWebsocketProxy, true);
 });
+
+test('startupWarnings flags useProxy hosts when relay is off', () => {
+    const c = new Config(
+        full({ remoteHostList: [{ type: 'android', secure: false, hostname: 'b', port: 2, useProxy: true }] }),
+    );
+    assert.equal(c.startupWarnings().length, 1);
+    assert.match(c.startupWarnings()[0], /allowWebsocketProxy/);
+});
+
+test('startupWarnings empty when relay is on', () => {
+    const c = new Config(
+        full({
+            allowWebsocketProxy: true,
+            remoteHostList: [{ type: 'android', secure: false, hostname: 'b', port: 2, useProxy: true }],
+        }),
+    );
+    assert.deepEqual(c.startupWarnings(), []);
+});

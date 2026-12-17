@@ -18,6 +18,7 @@ const runningServices: Service[] = [];
 const loadPlatformModulesPromises: Promise<void>[] = [];
 
 const config = Config.getInstance();
+config.startupWarnings().forEach((warning) => console.warn(warning));
 
 // MWs that accept WebSocket
 const mwList: MwFactory[] = topLevelMws(config.allowWebsocketProxy);

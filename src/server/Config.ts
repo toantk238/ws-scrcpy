@@ -140,6 +140,20 @@ export class Config {
         return this.fullConfig.runGoogTracker;
     }
 
+    /** Problems worth logging at startup. Also logs ignored legacy host entries via getHostList. */
+    public startupWarnings(): string[] {
+        const warnings: string[] = [];
+        const proxied = this.getHostList().filter((item) => item.useProxy);
+        if (proxied.length && !this.allowWebsocketProxy) {
+            const hosts = proxied.map((item) => `${item.hostname}:${item.port}`).join(', ');
+            warnings.push(
+                `[Config] remoteHostList entries with useProxy: true (${hosts}) need allowWebsocketProxy: true; ` +
+                    'their proxied connections will be refused',
+            );
+        }
+        return warnings;
+    }
+
     public get allowWebsocketProxy(): boolean {
         return this.fullConfig.allowWebsocketProxy === true;
     }

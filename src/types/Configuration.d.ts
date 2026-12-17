@@ -54,4 +54,6 @@ export interface Configuration {
     announceGoogTracker?: boolean;
     remoteHostList?: HostsItem[];
     adbServers?: AdbServerConfig[];
+    // Enable the generic `action=proxy-ws` relay to arbitrary WebSocket URLs (default: false).
+    allowWebsocketProxy?: boolean;
 }

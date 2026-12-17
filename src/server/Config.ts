@@ -37,6 +37,7 @@ export class Config {
             server,
             remoteHostList: [],
             adbServers: [defaultAdbServer],
+            allowWebsocketProxy: false,
         };
         const merged = Object.assign({}, defaultConfig, userConfig);
         merged.server = merged.server.map((item) => this.parseServerItem(item));
@@ -137,6 +138,10 @@ export class Config {
 
     public get announceLocalGoogTracker(): boolean {
         return this.fullConfig.runGoogTracker;
+    }
+
+    public get allowWebsocketProxy(): boolean {
+        return this.fullConfig.allowWebsocketProxy === true;
     }
 
     public get servers(): ServerItem[] {

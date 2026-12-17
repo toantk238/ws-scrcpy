@@ -5,14 +5,11 @@ import { HttpServer } from './services/HttpServer';
 import { WebSocketServer } from './services/WebSocketServer';
 import { Service, ServiceClass } from './services/Service';
 import { MwFactory } from './mw/Mw';
-import { WebsocketProxy } from './mw/WebsocketProxy';
 import { HostTracker } from './mw/HostTracker';
 import { WebsocketMultiplexer } from './mw/WebsocketMultiplexer';
+import { topLevelMws } from './mw/topLevelMws';
 
 const servicesToStart: ServiceClass[] = [HttpServer, WebSocketServer];
-
-// MWs that accept WebSocket
-const mwList: MwFactory[] = [WebsocketProxy, WebsocketMultiplexer];
 
 // MWs that accept Multiplexer
 const mw2List: MwFactory[] = [HostTracker];
@@ -21,6 +18,9 @@ const runningServices: Service[] = [];
 const loadPlatformModulesPromises: Promise<void>[] = [];
 
 const config = Config.getInstance();
+
+// MWs that accept WebSocket
+const mwList: MwFactory[] = topLevelMws(config.allowWebsocketProxy);
 
 /// #if INCLUDE_GOOG
 async function loadGoogModules() {

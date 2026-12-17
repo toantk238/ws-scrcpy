@@ -29,3 +29,11 @@ test('getHostList drops ios entries', () => {
 test('legacy runApplTracker key is accepted', () => {
     assert.doesNotThrow(() => new Config(full({ runApplTracker: true } as any)));
 });
+
+test('relay off by default', () => {
+    assert.equal(new Config(full({})).allowWebsocketProxy, false);
+});
+
+test('relay on when configured', () => {
+    assert.equal(new Config(full({ allowWebsocketProxy: true } as any)).allowWebsocketProxy, true);
+});

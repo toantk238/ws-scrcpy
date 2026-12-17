@@ -29,6 +29,8 @@ export abstract class Mw {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
         this.ws.addEventListener('message', this.onSocketMessage.bind(this));
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
         this.ws.addEventListener('close', this.onSocketClose.bind(this));
     }
 

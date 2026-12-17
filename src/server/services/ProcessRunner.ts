@@ -8,7 +8,7 @@ export interface ProcessRunnerEvents {
     started: boolean;
     stdout: string;
     stderr: string;
-    close: { code: number; signal: string };
+    close: { code: number | null; signal: NodeJS.Signals | null };
     exit: { code: number | null; signal: string | null };
     error: Error;
 }

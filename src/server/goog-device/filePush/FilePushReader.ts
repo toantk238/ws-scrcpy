@@ -1,3 +1,4 @@
+import type fs from 'fs';
 import { ReadableOptions } from 'stream';
 import { CommandControlMessage, FilePushState } from '../../../app/controlMessage/CommandControlMessage';
 import { FilePushResponseStatus } from '../../../app/googDevice/filePush/FilePushResponseStatus';
@@ -31,7 +32,7 @@ export class FilePushReader {
         return this.fileId;
     }
 
-    private static createResponse(id: number, code: number): Buffer {
+    private static createResponse(id: number, code: number): Buffer<ArrayBuffer> {
         const buffer = Buffer.alloc(3);
         let offset = 0;
         offset = buffer.writeInt16BE(id, offset);
@@ -196,7 +197,8 @@ export class FilePushReader {
         this.readStream = new ReadStream(this.fileName, opts);
         this.readStream.push(chunk);
         const client = AdbExtended.createClient({ host: this.adbServer?.host, port: this.adbServer?.port });
-        this.pushTransfer = await client.push(this.serial, this.readStream, this.fileName);
+        // adbkit types its argument as fs.ReadStream; it only reads it as a stream, which ReadStream is.
+        this.pushTransfer = await client.push(this.serial, this.readStream as unknown as fs.ReadStream, this.fileName);
         client.on('error', (error: Error) => {
             console.error(`Client error (${this.serial} | ${this.fileName}):`, error.message);
             this.closeWithError(FilePushResponseStatus.ERROR_OTHER, error.message);

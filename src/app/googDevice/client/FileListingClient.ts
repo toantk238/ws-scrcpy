@@ -31,7 +31,7 @@ type Download = {
     entry?: Entry;
     progressEl?: HTMLElement;
     anchor?: HTMLElement;
-    chunks: Uint8Array[];
+    chunks: Uint8Array<ArrayBuffer>[];
     path: string;
     pathToLoadAfter: string;
 };

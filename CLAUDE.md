@@ -67,7 +67,7 @@ The project follows a clear client-server separation:
    - Conditional compilation using ifdef-loader
    - Separate webpack configs for dev/prod
 
-4. **TypeScript-First**: Strict TypeScript with ES5 target for browser compatibility
+4. **TypeScript-First**: Strict TypeScript 6 with an ES2017 target (TypeScript 7 has no compiler API, which ts-loader and ts-node need)
 
 ## Important Configuration
 

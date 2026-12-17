@@ -1,4 +1,4 @@
-import { Server as WSServer } from 'ws';
+import { WebSocketServer as WSServer } from 'ws';
 import WS from 'ws';
 import { Service } from './Service';
 import { HttpServer, ServerAndPort } from './HttpServer';

@@ -29,17 +29,28 @@ export interface WebsocketEventEmitter {
     ): void;
 }
 
+/** What WebSocket.send accepts, plus views of any buffer (Node's Buffers, on the server). */
+type Payload = Parameters<WebSocket['send']>[0] | ArrayBufferLike | ArrayBufferView;
+
+/** Bytes of a payload for framing; a Blob can't be read synchronously, so it is refused. */
+function payloadBytes(data: Exclude<Payload, string>): ArrayBufferLike | ArrayBufferView {
+    if (typeof Blob !== 'undefined' && data instanceof Blob) {
+        throw Error('Multiplexer channels do not send Blobs');
+    }
+    return data as ArrayBufferLike | ArrayBufferView;
+}
+
 export class Multiplexer extends TypedEmitter<MultiplexerEvents> implements WebSocket {
     readonly CONNECTING = 0;
     readonly OPEN = 1;
     readonly CLOSING = 2;
     readonly CLOSED = 3;
     public binaryType: BinaryType = 'blob';
-    public readyState: number;
+    public readyState: 0 | 1 | 2 | 3;
     private channels: Map<number, { channel: Multiplexer; emitter: WebsocketEventEmitter }> = new Map();
     private nextId = 0;
     private maxId = 4294967296;
-    private storage: Array<string | ArrayBufferLike | Blob | ArrayBufferView> = [];
+    private storage: Payload[] = [];
     private readonly messageEmitter: WebsocketEventEmitter;
     private emptyTimerScheduled = false;
 
@@ -169,7 +180,7 @@ export class Multiplexer extends TypedEmitter<MultiplexerEvents> implements WebS
             if (ws instanceof Multiplexer) {
                 this.storage.forEach((data) => ws.sendData(data));
             } else {
-                this.storage.forEach((data) => ws.send(data));
+                this.storage.forEach((data) => ws.send(data as Parameters<WebSocket['send']>[0]));
             }
             this.storage.length = 0;
         };
@@ -251,31 +262,31 @@ export class Multiplexer extends TypedEmitter<MultiplexerEvents> implements WebS
         }
     }
 
-    public send(data: string | ArrayBufferLike | Blob | ArrayBufferView): void {
+    public send(data: Payload): void {
         if (this.ws instanceof Multiplexer) {
             if (typeof data === 'string') {
                 data = Message.createBuffer(MessageType.RawStringData, this._id, Buffer.from(data));
             } else {
-                data = Message.createBuffer(MessageType.RawBinaryData, this._id, Buffer.from(data));
+                data = Message.createBuffer(MessageType.RawBinaryData, this._id, payloadBytes(data));
             }
         }
         this._send(data);
     }
 
-    public sendData(data: string | ArrayBufferLike | Blob | ArrayBufferView): void {
+    public sendData(data: Payload): void {
         if (this.ws instanceof Multiplexer) {
-            data = Message.createBuffer(MessageType.Data, this._id, Buffer.from(data));
+            data = Message.createBuffer(MessageType.Data, this._id, typeof data === 'string' ? Buffer.from(data) : payloadBytes(data));
         }
         this._send(data);
     }
 
-    private _send(data: string | ArrayBufferLike | Blob | ArrayBufferView): void {
+    private _send(data: Payload): void {
         const { readyState } = this;
         if (readyState === this.OPEN) {
             if (this.ws instanceof Multiplexer) {
                 this.ws.sendData(data);
             } else {
-                this.ws.send(data);
+                this.ws.send(data as Parameters<WebSocket['send']>[0]);
             }
         } else if (readyState === this.ws.CONNECTING) {
             this.storage.push(data);

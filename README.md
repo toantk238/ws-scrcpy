@@ -35,8 +35,8 @@ cd ws-scrcpy
 # git tag -l
 # git checkout vX.Y.Z
 
-npm install
-npm start
+pnpm install
+pnpm start
 ```
 
 ## Supported features

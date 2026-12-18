@@ -6,11 +6,11 @@ default:
 
 # Build once (development)
 build:
-    npm run dist:dev
+    pnpm run dist:dev
 
 # Build once (production)
 build-prod:
-    npm run dist:prod
+    pnpm run dist:prod
 
 # Hot-reload dev workflow:
 # 1. Build everything once, then start the server + webpack watch in parallel
@@ -24,7 +24,7 @@ dev: build
     echo "Webpack watching for changes — refresh browser after each rebuild"
     # Watch frontend; kill server on exit
     trap "kill $SERVER_PID 2>/dev/null" EXIT
-    npx webpack --config webpack/ws-scrcpy.dev.ts --watch
+    pnpm exec webpack --config webpack/ws-scrcpy.dev.ts --watch
 
 # Start server only (if already built)
 serve:
@@ -32,12 +32,12 @@ serve:
 
 # Watch frontend only (server must be running separately)
 watch:
-    npx webpack --config webpack/ws-scrcpy.dev.ts --watch
+    pnpm exec webpack --config webpack/ws-scrcpy.dev.ts --watch
 
 # Lint
 lint:
-    npm run lint
+    pnpm run lint
 
 # Clean build artifacts
 clean:
-    npm run clean
+    pnpm run clean

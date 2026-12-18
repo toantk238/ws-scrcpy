@@ -10,30 +10,30 @@ ws-scrcpy is a web client for Genymobile/scrcpy that provides remote control and
 
 ```bash
 # Clean build artifacts
-npm run clean
+pnpm run clean
 
 # Development build (default)
-npm run dist:dev
+pnpm run dist:dev
 # or
-npm run dist
+pnpm run dist
 
 # Production build
-npm run dist:prod
+pnpm run dist:prod
 
 # Build and start the server
-npm start
+pnpm start
 
 # Lint the codebase
-npm run lint
+pnpm run lint
 
 # Format code with ESLint
-npm run format
+pnpm run format
 
 # Run unit tests (node:test via ts-node, files in test/)
-npm test
+pnpm test
 ```
 
-Type-check with `npx tsc --noEmit -p .` and look only at errors under `src/`: stale `@types` produce errors inside `node_modules` that predate this fork.
+Type-check with `pnpm exec tsc --noEmit -p .` and look only at errors under `src/`: stale `@types` produce errors inside `node_modules` that predate this fork.
 
 ## Architecture Overview
 
@@ -82,7 +82,7 @@ When making changes:
 1. **Follow existing patterns**: Check similar features in the codebase first
 2. **Maintain TypeScript types**: Update interfaces when changing data structures
 3. **Test with real devices**: The app requires actual Android devices connected via USB
-4. **Run tests and linting**: Always run `npm test` and `npm run lint` before committing changes
+4. **Run tests and linting**: Always run `pnpm test` and `pnpm run lint` before committing changes
 
 ## System Prompt and MCP Configuration
 

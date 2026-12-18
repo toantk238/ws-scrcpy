@@ -1,0 +1,6 @@
+# ws-scrcpy is its own pnpm project, not a member of an enclosing workspace (device-hub vendors it).
+packages:
+  - .
+# node-pty compiles a native addon at install time.
+allowBuilds:
+  node-pty: true

@@ -1,16 +1,16 @@
 ### Client
 
 1. Build dev version (will include source maps):
-> npm run dist:dev
+> pnpm run dist:dev
 
 2. Run from `dist` directory:
-> npm run start
+> pnpm run start
 
 3. Use the browser's built-in developer tools or your favorite IDE.
 
 ### Node.js server
 
-1. `npm run dist:dev`
+1. `pnpm run dist:dev`
 2. `cd dist`
 3. `node --inspect-brk ./index.js`
 

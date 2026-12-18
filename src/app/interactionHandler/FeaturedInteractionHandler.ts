@@ -89,6 +89,11 @@ export class FeaturedInteractionHandler extends InteractionHandler {
         if (event.cancelable) {
             event.preventDefault();
         }
+        // Cancelling mousedown also keeps focus where it was. Inside a frame (the device hub's page) that
+        // leaves the keys with the parent page, so take focus for this window ourselves.
+        if (event.type === 'mousedown' || event.type === 'touchstart') {
+            window.focus();
+        }
         event.stopPropagation();
         messages.forEach((message) => {
             this.listener.sendMessage(message);
